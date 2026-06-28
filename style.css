@@ -1,0 +1,239 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+  background: #f4f6fb;
+  color: #2b2d42;
+}
+
+header {
+  background: #4361ee;
+  color: #fff;
+  padding: 1.2rem 1rem;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0 0 0.8rem;
+  font-size: 1.5rem;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tab-btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.tab-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.tab-btn.active {
+  background: #fff;
+  color: #4361ee;
+  font-weight: bold;
+}
+
+main {
+  max-width: 480px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+.card-area {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.2rem;
+}
+
+.flashcard {
+  width: 100%;
+  max-width: 320px;
+  height: 200px;
+  position: relative;
+  cursor: pointer;
+  perspective: 1000px;
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: bold;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  backface-visibility: hidden;
+  transition: transform 0.4s;
+  padding: 1rem;
+  text-align: center;
+}
+
+.card-face.back {
+  transform: rotateY(180deg);
+  color: #4361ee;
+}
+
+.flashcard.flipped .card-face.front {
+  transform: rotateY(180deg);
+}
+
+.flashcard.flipped .card-face.back {
+  transform: rotateY(360deg);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+button {
+  padding: 0.6rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: #4361ee;
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #3a56d4;
+}
+
+.know-btn {
+  background: #2a9d8f;
+}
+
+.know-btn:hover {
+  background: #238579;
+}
+
+.dontknow-btn {
+  background: #e63946;
+}
+
+.dontknow-btn:hover {
+  background: #d12c39;
+}
+
+#cardCounter {
+  text-align: center;
+  color: #666;
+}
+
+.quiz-question {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.quiz-options button {
+  background: #fff;
+  color: #2b2d42;
+  border: 2px solid #e0e0e0;
+  text-align: left;
+}
+
+.quiz-options button:hover {
+  border-color: #4361ee;
+}
+
+.quiz-options button.correct {
+  background: #2a9d8f;
+  color: #fff;
+  border-color: #2a9d8f;
+}
+
+.quiz-options button.wrong {
+  background: #e63946;
+  color: #fff;
+  border-color: #e63946;
+}
+
+.quiz-feedback {
+  text-align: center;
+  font-weight: bold;
+  min-height: 1.5rem;
+}
+
+#quizNextBtn {
+  display: block;
+  margin: 0.5rem auto 0;
+}
+
+#quizScore {
+  text-align: center;
+  color: #666;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+
+.stat-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.stat-num {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #4361ee;
+}
+
+.stat-label {
+  color: #666;
+  font-size: 0.85rem;
+}
+
+#resetBtn {
+  display: block;
+  margin: 0 auto;
+  background: #e63946;
+}
+
+#resetBtn:hover {
+  background: #d12c39;
+}
