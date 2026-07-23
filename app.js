@@ -1,175 +1,177 @@
-const STORAGE_KEY = "englishAppProgress";
+const DB_URL = 'https://academy-8829d-default-rtdb.asia-southeast1.firebasedatabase.app';
 
-function loadProgress() {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) {
-    return JSON.parse(raw);
-  }
-  return { known: [], unknown: [], quizCorrect: 0, quizTotal: 0 };
+let num = '';
+
+function pressKey(digit) {
+  if (num.length >= 5) return;
+  num += digit;
+  updateDisplay();
 }
 
-function saveProgress() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+function clearInput() {
+  num = '';
+  updateDisplay();
 }
 
-let progress = loadProgress();
-let cardIndex = 0;
+function updateDisplay() {
+  const masked = num.padEnd(5, '•');
+  document.getElementById('display').textContent = masked.split('').join(' ');
+}
 
-// ---------- Tabs ----------
-const tabBtns = document.querySelectorAll(".tab-btn");
-const tabPanels = document.querySelectorAll(".tab-panel");
+function todayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
-tabBtns.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    tabBtns.forEach((b) => b.classList.remove("active"));
-    tabPanels.forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById(btn.dataset.tab).classList.add("active");
-    if (btn.dataset.tab === "quiz") {
-      startQuizQuestion();
-    } else if (btn.dataset.tab === "progress") {
-      renderProgress();
+function timeStr() {
+  const d = new Date();
+  const h = String(d.getHours()).padStart(2, '0');
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+function timeStrKorean() {
+  const d = new Date();
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, '0');
+  const ampm = h < 12 ? '오전' : '오후';
+  h = h % 12;
+  if (h === 0) h = 12;
+  return `${ampm} ${h}:${m}`;
+}
+
+async function findStudentByPin(pin) {
+  const res = await fetch(`${DB_URL}/students.json`);
+  const students = (await res.json()) || {};
+  for (const id in students) {
+    if (students[id].pin === pin) {
+      return { id, ...students[id] };
     }
-  });
-});
-
-// ---------- Flashcards ----------
-const flashcard = document.getElementById("flashcard");
-const cardFront = document.getElementById("cardFront");
-const cardBack = document.getElementById("cardBack");
-const cardCounter = document.getElementById("cardCounter");
-
-function renderCard() {
-  const word = WORDS[cardIndex];
-  cardFront.textContent = word.en;
-  cardBack.textContent = word.ko;
-  cardCounter.textContent = `${cardIndex + 1} / ${WORDS.length}`;
-  flashcard.classList.remove("flipped");
-}
-
-flashcard.addEventListener("click", () => {
-  flashcard.classList.toggle("flipped");
-});
-
-document.getElementById("prevBtn").addEventListener("click", () => {
-  cardIndex = (cardIndex - 1 + WORDS.length) % WORDS.length;
-  renderCard();
-});
-
-document.getElementById("nextBtn").addEventListener("click", () => {
-  cardIndex = (cardIndex + 1) % WORDS.length;
-  renderCard();
-});
-
-document.getElementById("flipBtn").addEventListener("click", () => {
-  flashcard.classList.toggle("flipped");
-});
-
-function markWord(listName, otherListName) {
-  const word = WORDS[cardIndex].en;
-  progress[otherListName] = progress[otherListName].filter((w) => w !== word);
-  if (!progress[listName].includes(word)) {
-    progress[listName].push(word);
   }
-  saveProgress();
-  cardIndex = (cardIndex + 1) % WORDS.length;
-  renderCard();
+  return null;
 }
 
-document.getElementById("knowBtn").addEventListener("click", () => {
-  markWord("known", "unknown");
-});
-
-document.getElementById("dontKnowBtn").addEventListener("click", () => {
-  markWord("unknown", "known");
-});
-
-// ---------- Quiz ----------
-const quizQuestion = document.getElementById("quizQuestion");
-const quizOptions = document.getElementById("quizOptions");
-const quizFeedback = document.getElementById("quizFeedback");
-const quizNextBtn = document.getElementById("quizNextBtn");
-const quizScore = document.getElementById("quizScore");
-
-let currentQuizWord = null;
-
-function shuffle(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+async function recordAttendance(type) {
+  if (num.length !== 5) {
+    alert('5자리 출결코드를 입력해주세요.');
+    return;
   }
-  return copy;
-}
 
-function startQuizQuestion() {
-  currentQuizWord = WORDS[Math.floor(Math.random() * WORDS.length)];
-  quizQuestion.textContent = currentQuizWord.en;
-  quizFeedback.textContent = "";
-  quizNextBtn.style.display = "none";
+  let student;
+  try {
+    student = await findStudentByPin(num);
+  } catch (err) {
+    alert('출결코드 확인 중 오류가 발생했습니다. 다시 시도해주세요.');
+    return;
+  }
 
-  const wrongChoices = shuffle(
-    WORDS.filter((w) => w.en !== currentQuizWord.en)
-  ).slice(0, 3);
-  const options = shuffle([currentQuizWord, ...wrongChoices]);
+  if (!student) {
+    alert('일치하는 학생을 찾을 수 없습니다. 코드를 다시 확인해주세요.');
+    num = '';
+    updateDisplay();
+    return;
+  }
 
-  quizOptions.innerHTML = "";
-  options.forEach((opt) => {
-    const btn = document.createElement("button");
-    btn.textContent = opt.ko;
-    btn.addEventListener("click", () => handleQuizAnswer(btn, opt));
-    quizOptions.appendChild(btn);
-  });
+  const dateKey = todayKey();
+  const recordKey = `${student.id}_${Date.now()}`;
 
-  updateQuizScore();
-}
-
-function handleQuizAnswer(btn, opt) {
-  const buttons = quizOptions.querySelectorAll("button");
-  buttons.forEach((b) => (b.disabled = true));
-
-  progress.quizTotal += 1;
-  if (opt.en === currentQuizWord.en) {
-    btn.classList.add("correct");
-    quizFeedback.textContent = "정답입니다! 🎉";
-    progress.quizCorrect += 1;
-  } else {
-    btn.classList.add("wrong");
-    quizFeedback.textContent = `오답입니다. 정답: ${currentQuizWord.ko}`;
-    buttons.forEach((b) => {
-      if (b.textContent === currentQuizWord.ko) {
-        b.classList.add("correct");
-      }
+  try {
+    await fetch(`${DB_URL}/attendance/${dateKey}/${recordKey}.json`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        name: student.name,
+        type,
+        time: timeStr()
+      })
     });
+  } catch (err) {
+    alert('출결 기록 저장 중 오류가 발생했습니다.');
+    return;
   }
 
-  saveProgress();
-  updateQuizScore();
-  quizNextBtn.style.display = "block";
+  showModal(student.name, type, timeStrKorean());
+  loadRecords();
 }
 
-function updateQuizScore() {
-  quizScore.textContent = `점수: ${progress.quizCorrect} / ${progress.quizTotal}`;
+function checkIn() {
+  recordAttendance('checkin');
 }
 
-quizNextBtn.addEventListener("click", startQuizQuestion);
-
-// ---------- Progress ----------
-function renderProgress() {
-  document.getElementById("knownCount").textContent = progress.known.length;
-  document.getElementById("unknownCount").textContent = progress.unknown.length;
-  document.getElementById("quizCorrect").textContent = progress.quizCorrect;
-  document.getElementById("quizTotal").textContent = progress.quizTotal;
+function checkOut() {
+  recordAttendance('checkout');
 }
 
-document.getElementById("resetBtn").addEventListener("click", () => {
-  if (confirm("정말로 모든 학습 진도를 초기화하시겠습니까?")) {
-    progress = { known: [], unknown: [], quizCorrect: 0, quizTotal: 0 };
-    saveProgress();
-    renderProgress();
+function showModal(name, type, time) {
+  document.getElementById('modalIcon').textContent = type === 'checkin' ? '✅' : '👋';
+  document.getElementById('modalName').textContent = `${name}님`;
+  document.getElementById('modalText').textContent = type === 'checkin' ? '등원하였습니다' : '하원하였습니다';
+  document.getElementById('modalTime').textContent = time;
+  document.getElementById('modal').classList.add('show');
+
+  setTimeout(() => {
+    document.getElementById('modal').classList.remove('show');
+    num = '';
+    updateDisplay();
+  }, 500);
+}
+
+function updateDate() {
+  const d = new Date();
+  document.getElementById('recordDate').textContent = d.toLocaleDateString('ko-KR', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'short'
+  });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+async function loadRecords() {
+  const listEl = document.getElementById('recordList');
+  try {
+    const res = await fetch(`${DB_URL}/attendance/${todayKey()}.json`);
+    const data = await res.json();
+
+    if (!data) {
+      listEl.innerHTML = '<div class="record-empty">아직 출결 기록이 없어요</div>';
+      return;
+    }
+
+    const sorted = Object.keys(data).map(k => data[k]).reverse();
+    listEl.innerHTML = sorted.map(r => `
+      <div class="record-row">
+        <span class="rname">${escapeHtml(r.name)}</span>
+        <span class="rmeta">
+          <span class="record-tag ${r.type === 'checkin' ? 'checkin' : 'checkout'}">${r.type === 'checkin' ? '등원' : '하원'}</span>
+          <span class="rtime">${escapeHtml(r.time)}</span>
+        </span>
+      </div>
+    `).join('');
+  } catch (err) {
+    listEl.innerHTML = '<div class="record-empty">기록을 불러올 수 없습니다</div>';
   }
+}
+
+function goAdmin() {
+  const pass = prompt('관리자 비번을 입력하세요:');
+  if (pass === '1234') {
+    window.location.href = 'admin/';
+  } else if (pass !== null) {
+    alert('비번이 틀렸습니다');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateDisplay();
+  updateDate();
+  loadRecords();
+  setInterval(loadRecords, 15000);
 });
-
-// ---------- Init ----------
-renderCard();
-renderProgress();

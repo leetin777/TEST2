@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>레이첼영어학원 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="login-wrap" id="loginWrap">
+    <div class="login-box">
+      <div class="login-icon">🔐</div>
+      <h1>관리자 로그인</h1>
+      <input type="password" id="loginPass" class="login-input" placeholder="비밀번호를 입력하세요" maxlength="10">
+      <button class="login-btn" onclick="tryLogin()">입장하기</button>
+      <a class="login-back" href="../">← 출결패드로 돌아가기</a>
+    </div>
+  </div>
+
+  <div class="admin-wrap" id="adminWrap" style="display:none;">
+    <aside class="sidebar">
+      <h1>📚 레이첼영어학원<br><span>관리자</span></h1>
+      <nav>
+        <button class="nav-btn active" data-tab="students">👧 학생 관리</button>
+        <button class="nav-btn" data-tab="classes">🏫 반 관리</button>
+        <button class="nav-btn" data-tab="attendance">📋 출결 기록</button>
+      </nav>
+      <a class="nav-back" href="../">← 출결패드로</a>
+      <button class="nav-logout" onclick="logout()">로그아웃</button>
+    </aside>
+
+    <main class="content">
+      <!-- 학생 관리 -->
+      <section id="students" class="tab-panel active">
+        <h2>👧 학생 관리</h2>
+        <form id="studentForm" class="form-card">
+          <input type="hidden" id="studentId">
+          <div class="form-grid">
+            <label>이름 <input type="text" id="sName" required></label>
+            <label>학교 <input type="text" id="sSchool"></label>
+            <label>학년 <input type="number" id="sGrade" min="1" max="12"></label>
+            <label>반
+              <select id="sClass"></select>
+            </label>
+            <label>부모님 성함 <input type="text" id="sPname"></label>
+            <label>부모님 휴대폰 <input type="text" id="sPhone" placeholder="01012345678" maxlength="11"></label>
+            <label>형제 순서
+              <select id="sOrder">
+                <option value="1">첫째</option>
+                <option value="2">둘째</option>
+                <option value="3">셋째</option>
+              </select>
+            </label>
+            <label>출결코드 (5자리)
+              <input type="text" id="sPin" maxlength="5" placeholder="자동 생성">
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="studentSubmitBtn">학생 추가</button>
+            <button type="button" class="btn-secondary" id="studentCancelBtn" onclick="resetStudentForm()" style="display:none;">취소</button>
+          </div>
+        </form>
+
+        <div class="list-toolbar">
+          <input type="text" id="studentSearch" class="search-input" placeholder="🔍 이름으로 검색">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>이름</th><th>학교</th><th>학년</th><th>반</th><th>부모님</th><th>휴대폰</th><th>출결코드</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 반 관리 -->
+      <section id="classes" class="tab-panel">
+        <h2>🏫 반 관리</h2>
+        <form id="classForm" class="form-card form-inline">
+          <label>반 이름 <input type="text" id="cName" required placeholder="예) 수요반"></label>
+          <button type="submit" class="btn-primary">반 추가</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>반 이름</th><th></th></tr></thead>
+            <tbody id="classTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 출결 기록 -->
+      <section id="attendance" class="tab-panel">
+        <h2>📋 출결 기록</h2>
+        <div class="form-card form-inline">
+          <label>날짜 <input type="date" id="attDate"></label>
+          <button type="button" class="btn-primary" onclick="loadAttendance()">조회</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>이름</th><th>구분</th><th>시간</th><th></th></tr></thead>
+            <tbody id="attTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

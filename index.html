@@ -3,74 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>레이첼 영어 단어장 앱</title>
+<title>레이첼영어학원 출결패드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>📚 레이첼 영어 단어장 앱</h1>
-    <nav>
-      <button class="tab-btn active" data-tab="flashcards">플래시카드</button>
-      <button class="tab-btn" data-tab="quiz">퀴즈</button>
-      <button class="tab-btn" data-tab="progress">진도</button>
-    </nav>
-  </header>
+  <div class="page-wrap">
+    <div class="container">
+      <h1>📚 레이첼영어학원</h1>
 
-  <main>
-    <section id="flashcards" class="tab-panel active">
-      <div class="card-area">
-        <div id="flashcard" class="flashcard">
-          <div class="card-face front" id="cardFront"></div>
-          <div class="card-face back" id="cardBack"></div>
+      <div class="guide-box">
+        <div class="guide-title">🔑 출결코드는 이렇게 확인해요</div>
+        <div class="guide-row">
+          <span class="guide-order">첫째</span>
+          <span class="guide-text">부모님 휴대폰 뒷 4자리 + 1<span class="guide-example">예) 2339 → 23391</span></span>
+        </div>
+        <div class="guide-row">
+          <span class="guide-order">둘째</span>
+          <span class="guide-text">부모님 휴대폰 뒷 4자리 + 2<span class="guide-example">예) 2339 → 23392</span></span>
+        </div>
+        <div class="guide-row">
+          <span class="guide-order">셋째</span>
+          <span class="guide-text">부모님 휴대폰 뒷 4자리 + 3<span class="guide-example">예) 2339 → 23393</span></span>
         </div>
       </div>
-      <div class="controls">
-        <button id="prevBtn">◀ 이전</button>
-        <button id="flipBtn">뒤집기</button>
-        <button id="nextBtn">다음 ▶</button>
-      </div>
-      <div class="controls">
-        <button id="knowBtn" class="know-btn">알아요 ✅</button>
-        <button id="dontKnowBtn" class="dontknow-btn">몰라요 ❌</button>
-      </div>
-      <p id="cardCounter"></p>
-    </section>
 
-    <section id="quiz" class="tab-panel">
-      <div id="quizArea">
-        <p id="quizQuestion" class="quiz-question"></p>
-        <div id="quizOptions" class="quiz-options"></div>
-        <p id="quizFeedback" class="quiz-feedback"></p>
-        <button id="quizNextBtn" style="display:none;">다음 문제 ▶</button>
-      </div>
-      <p id="quizScore"></p>
-    </section>
+      <div class="display" id="display">• • • • •</div>
 
-    <section id="progress" class="tab-panel">
-      <h2>학습 진도</h2>
-      <div class="stats">
-        <div class="stat-box">
-          <span class="stat-num" id="knownCount">0</span>
-          <span class="stat-label">아는 단어</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-num" id="unknownCount">0</span>
-          <span class="stat-label">모르는 단어</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-num" id="quizCorrect">0</span>
-          <span class="stat-label">퀴즈 정답</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-num" id="quizTotal">0</span>
-          <span class="stat-label">퀴즈 총 문제</span>
-        </div>
+      <div class="keypad">
+        <button onclick="pressKey('1')">1</button>
+        <button onclick="pressKey('2')">2</button>
+        <button onclick="pressKey('3')">3</button>
+        <button onclick="pressKey('4')">4</button>
+        <button onclick="pressKey('5')">5</button>
+        <button onclick="pressKey('6')">6</button>
+        <button onclick="pressKey('7')">7</button>
+        <button onclick="pressKey('8')">8</button>
+        <button onclick="pressKey('9')">9</button>
+        <button onclick="pressKey('0')">0</button>
+        <button onclick="clearInput()">지우기</button>
       </div>
-      <button id="resetBtn">진도 초기화</button>
-    </section>
-  </main>
 
-  <script src="words.js"></script>
+      <div class="actions">
+        <button class="btn-submit" onclick="checkIn()">등원</button>
+        <button class="btn-submit" style="background: linear-gradient(135deg, #9b8dbe, #b5a5d0);" onclick="checkOut()">하원</button>
+      </div>
+
+      <div class="admin">
+        <button onclick="goAdmin()">⚙️ 관리자</button>
+      </div>
+    </div>
+
+    <div class="record-panel">
+      <h2>📋 오늘의 출결</h2>
+      <div class="record-sub" id="recordDate"></div>
+      <div class="record-list" id="recordList">
+        <div class="record-empty">불러오는 중...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-box">
+      <div class="modal-icon" id="modalIcon">✅</div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-text" id="modalText"></div>
+      <div class="modal-time" id="modalTime"></div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
